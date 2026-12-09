@@ -232,7 +232,8 @@ describe('InitiatorComponent', () => {
     const rawJsonBtn = screen.getByRole('button', { name: /Switch to Raw JSON view/i });
     fireEvent.click(rawJsonBtn);
 
-    const clearBtn = screen.getByRole('button', { name: /Clear Captured Network Log/i });
+    // By label, not by role: the raw view gives every JSON value a copy button, and a role query weighs all of them.
+    const clearBtn = screen.getByLabelText('Clear Captured Network Log');
     fireEvent.click(clearBtn);
 
     await waitFor(() => expect(chrome.storage.session.set).toHaveBeenCalledWith({ [preAuctionHarKey(7)]: JSON.stringify([]) }));
