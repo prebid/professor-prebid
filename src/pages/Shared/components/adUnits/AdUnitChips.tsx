@@ -28,9 +28,10 @@ interface DataPreviewChipProps {
   color?: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning';
   icon?: React.ReactElement;
   name?: string | null;
+  tooltip?: string;
 }
 
-const DataPreviewChip = ({ label, data, color = 'primary', icon, name = null }: DataPreviewChipProps) => {
+const DataPreviewChip = ({ label, data, color = 'primary', icon, name = null, tooltip }: DataPreviewChipProps) => {
   const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -45,7 +46,13 @@ const DataPreviewChip = ({ label, data, color = 'primary', icon, name = null }: 
 
   return (
     <React.Fragment>
-      <Chip size="small" variant="outlined" color={open ? 'success' : color} label={label} onClick={handleClick} icon={icon} sx={commonChipStyle} />
+      {tooltip ? (
+        <Tooltip title={tooltip}>
+          <Chip size="small" variant="outlined" color={open ? 'success' : color} label={label} onClick={handleClick} icon={icon} sx={commonChipStyle} />
+        </Tooltip>
+      ) : (
+        <Chip size="small" variant="outlined" color={open ? 'success' : color} label={label} onClick={handleClick} icon={icon} sx={commonChipStyle} />
+      )}
       <Popover open={open} anchorEl={anchorEl} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }} transformOrigin={{ vertical: 'top', horizontal: 'left' }} onClose={handleClose}>
         <JSONViewerComponent src={data} name={name} collapsed={false} />
       </Popover>
@@ -66,6 +73,7 @@ export const InterstitialChipComponent = ({ adUnit }: { adUnit: AdUnit }): JSX.E
 export const BidChipComponent = ({
   input,
   label,
+  tooltip,
   isWinner,
   bidReceived,
   bidRequested,
@@ -73,6 +81,7 @@ export const BidChipComponent = ({
 }: {
   input: AdUnitBid;
   label: string;
+  tooltip?: string;
   isWinner: boolean;
   bidRequested: EventRecord<'bidRequested'> | undefined;
   bidReceived: EventRecord<'bidResponse'> | undefined;
@@ -86,7 +95,7 @@ export const BidChipComponent = ({
     </Stack>
   );
 
-  return <DataPreviewChip label={label} data={{ input: input, bidderRequest: bidRequested, bidResponse: bidReceived || 'noBid' }} color={color} icon={icon} />;
+  return <DataPreviewChip label={label} data={{ input: input, bidderRequest: bidRequested, bidResponse: bidReceived || 'noBid' }} color={color} icon={icon} tooltip={tooltip} />;
 };
 
 export const AdUnitChipComponent = ({ adUnit }: { adUnit: AdUnit }): JSX.Element => {

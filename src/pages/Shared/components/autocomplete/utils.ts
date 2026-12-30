@@ -1,4 +1,5 @@
 import { IPrebidBid } from '../../../Injected/prebid';
+import { getAdServerPriceNumber } from '../../priceBucket';
 
 export const distinct = (values: Array<string | undefined | null>) => Array.from(new Set(values.filter(Boolean) as string[]));
 
@@ -10,7 +11,7 @@ export const parseWidthHeightPair = (s: string): { w: number; h: number } | null
   return Number.isFinite(w) && Number.isFinite(h) ? { w, h } : null;
 };
 
-export const NUMERIC_FIELD_KEYS = ['cpm', 'width', 'height', 'ttl', 'timetorespond', 'originalcpm', 'elapsedtime'] as const;
+export const NUMERIC_FIELD_KEYS = ['cpm', 'width', 'height', 'ttl', 'timetorespond', 'originalcpm', 'elapsedtime', 'hbpb'] as const;
 
 export const replaceLastToken = (input: string, replacement: string) => {
   if (!input) return replacement;
@@ -43,6 +44,10 @@ export const getSortValue = (b: any, key: string): string | number => {
       const cleaned = normalized.replace(/[^0-9.-]/g, '');
       if (!cleaned) return Number.NEGATIVE_INFINITY;
       const n = Number(cleaned);
+      return Number.isFinite(n) ? n : Number.NEGATIVE_INFINITY;
+    }
+    case 'hbpb': {
+      const n = getAdServerPriceNumber(b);
       return Number.isFinite(n) ? n : Number.NEGATIVE_INFINITY;
     }
     default: {

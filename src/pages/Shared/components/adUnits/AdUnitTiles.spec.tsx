@@ -119,6 +119,19 @@ describe('AdUnitTiles components', () => {
     expect(screen.getAllByText('Unable to match Prebid AdUnit with ad-server slot.')).toBeTruthy();
   });
 
+  it('shows the hb_pb price bucket as a tooltip on the bidder chip', async () => {
+    const state = { ...mockAppState, allBidResponseEvents: [{ args: { ...mockAppState.allBidResponseEvents[0].args, cpm: 2.57, adserverTargeting: { hb_pb: '2.50' } } }] };
+    render(
+      <AppStateContext.Provider value={state}>
+        <BiddersTile adUnit={mockAdUnit} colCount={3} />
+      </AppStateContext.Provider>
+    );
+
+    const chip = screen.getByText('rubicon (2.57 USD)');
+    fireEvent.mouseOver(chip);
+    expect(await screen.findByText('hb_pb 2.50')).toBeTruthy();
+  });
+
   it('renders BiddersTile with bid status and toggles expansion', () => {
     render(
       <AppStateContext.Provider value={mockAppState}>

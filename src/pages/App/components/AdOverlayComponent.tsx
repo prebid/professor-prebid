@@ -18,7 +18,7 @@ import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import { getParentGamPubAds, isSameGamSlot } from '../InjectedApp';
 import { ChipRow } from '../../Shared/components/Section';
 
-const AdOverlayComponent = ({ elementId, winningCPM, winningBidder, currency, timeToRespond, closePortal, shadowRoot, contentRef, pbjsNameSpace, attachVersion, onOpenPopover }: AdOverlayComponentProps): JSX.Element => {
+const AdOverlayComponent = ({ elementId, winningCPM, adServerPrice, winningBidder, currency, timeToRespond, closePortal, shadowRoot, contentRef, pbjsNameSpace, attachVersion, onOpenPopover }: AdOverlayComponentProps): JSX.Element => {
   const gridRef = React.useRef<HTMLDivElement>(null);
   const boxRef = React.useRef<HTMLDivElement>(null);
   const [truncate, setTruncate] = useState<boolean>(false);
@@ -69,7 +69,18 @@ const AdOverlayComponent = ({ elementId, winningCPM, winningBidder, currency, ti
     <CacheProvider value={cache}>
       <ThemeProvider theme={theme}>
         {!onOpenPopover && (
-          <PopOverComponent elementId={elementId} winningCPM={winningCPM} winningBidder={winningBidder} currency={currency} timeToRespond={timeToRespond} closePortal={closePortal} open={isOpen} onClose={() => setIsOpen(false)} pbjsNameSpace={pbjsNameSpace} />
+          <PopOverComponent
+            elementId={elementId}
+            winningCPM={winningCPM}
+            adServerPrice={adServerPrice}
+            winningBidder={winningBidder}
+            currency={currency}
+            timeToRespond={timeToRespond}
+            closePortal={closePortal}
+            open={isOpen}
+            onClose={() => setIsOpen(false)}
+            pbjsNameSpace={pbjsNameSpace}
+          />
         )}
         <style>{`
           :host {
@@ -165,6 +176,14 @@ const AdOverlayComponent = ({ elementId, winningCPM, winningBidder, currency, ti
                   </Typography>
                 </Box>
               )}
+              {adServerPrice && (
+                <Box sx={{ p: 0.5, borderRadius: 1, backgroundColor: '#ffffff', border: '1px solid', borderColor: 'rgba(67, 142, 217, 0.3)', boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'text.primary', fontSize: 11 }}>
+                    <strong style={{ color: '#d97706' }}>hb_pb: </strong>
+                    {adServerPrice}
+                  </Typography>
+                </Box>
+              )}
               {winningBidder && (
                 <Box sx={{ p: 0.5, borderRadius: 1, backgroundColor: '#ffffff', border: '1px solid', borderColor: 'rgba(67, 142, 217, 0.3)', boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }}>
                   <Typography variant="caption" sx={{ color: 'text.primary', fontSize: 11 }}>
@@ -194,6 +213,8 @@ export interface AdOverlayComponentProps {
   elementId: string;
   winningBidder: string;
   winningCPM: number;
+  /** The winning bid's hb_pb: the price sent to the ad server. */
+  adServerPrice?: string;
   currency: string;
   timeToRespond: number;
   closePortal?: () => void;

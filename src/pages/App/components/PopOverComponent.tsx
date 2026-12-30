@@ -56,7 +56,7 @@ const ExpandableItem = ({ avatar, children, title, json }: { avatar: JSX.Element
 
 const MetricCard = ({ title, value, highlightColor = '#438ED9', icon = null }: any): JSX.Element => {
   return (
-    <Grid size={{ xs: 12, sm: 4, md: 4 }}>
+    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
       <Box
         sx={{
           p: 1.5,
@@ -126,7 +126,7 @@ const InfoCard = ({ title, value, linkUrl = null }: any): JSX.Element => {
   );
 };
 
-const PopOverComponent = ({ elementId, winningCPM, winningBidder, currency, timeToRespond, anchorEl, setAnchorEl, open: propOpen, onClose, pbjsNameSpace }: PopOverComponentProps): JSX.Element => {
+const PopOverComponent = ({ elementId, winningCPM, adServerPrice, winningBidder, currency, timeToRespond, anchorEl, setAnchorEl, open: propOpen, onClose, pbjsNameSpace }: PopOverComponentProps): JSX.Element => {
   let headContainer = window.document.head;
   let bodyContainer = window.document.body;
   try {
@@ -244,6 +244,7 @@ const PopOverComponent = ({ elementId, winningCPM, winningBidder, currency, time
             {/* Top Metrics Dashboard */}
             <Grid container spacing={1.5}>
               <MetricCard title="CPM" value={winningCPM ? `${winningCPM} ${currency}` : '-'} highlightColor="#438ED9" />
+              <MetricCard title="hb_pb" value={adServerPrice || '-'} highlightColor="#438ED9" />
               <MetricCard title="Bidder" value={winningBidder || '-'} highlightColor="#438ED9" />
               <MetricCard title="TTR" value={timeToRespond ? `${timeToRespond}ms` : '-'} highlightColor="#f99b0c" />
             </Grid>
@@ -309,6 +310,7 @@ interface PopOverComponentProps {
   elementId: string;
   winningBidder?: string;
   winningCPM?: number;
+  adServerPrice?: string;
   currency?: string;
   timeToRespond?: number;
   closePortal?: () => void;

@@ -1,9 +1,12 @@
 import { useState, useContext, useMemo, useCallback } from 'react';
 import AppStateContext from '../../contexts/appStateContext';
+import { getAdServerPrice } from '../../priceBucket';
 import { createQueryEngine, distinct, getSortValue, getWidthXHeightStringFromBid, NUMERIC_FIELD_KEYS } from '../autocomplete/utils';
 
 export const BID_FIELD_MAP = {
   bidder: (b: any) => b?.bidder,
+  // Where the row came from in auctionEnd: 'received' (bidsReceived) or 'nobid' (noBids). A received bid may have a CPM of 0.
+  status: (b: any) => b?._status,
   currency: (b: any) => b?.currency,
   adunitcode: (b: any) => b?.adUnitCode,
   mediatype: (b: any) => b?.mediaType,
@@ -13,6 +16,7 @@ export const BID_FIELD_MAP = {
   ttl: (b: any) => b?.ttl,
   timetorespond: (b: any) => b?.timeToRespond,
   originalcpm: (b: any) => b?.originalCpm,
+  hbpb: (b: any) => getAdServerPrice(b),
   size: (b: any) => b?.size ?? (b?.width && b?.height ? `${b.width}x${b.height}` : ''),
 } as const;
 
@@ -30,7 +34,7 @@ const buildBidSuggestions = (bids: any[]): string[] => {
   const adUnits = distinct(bids.map((b) => (b?.adUnitCode ? `adunitcode:${String(b.adUnitCode)}` : undefined)));
   const sizes = distinct(bids.map((bid) => (getWidthXHeightStringFromBid(bid) ? `size:${getWidthXHeightStringFromBid(bid)}` : undefined)));
 
-  return Array.from(new Set<string>([...keySuggestions, ...numericStubs, ...bidders, ...mediaTypes, ...currencies, ...adUnits, ...sizes])).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  return Array.from(new Set<string>([...keySuggestions, ...numericStubs, 'status:received', 'status:nobid', ...bidders, ...mediaTypes, ...currencies, ...adUnits, ...sizes])).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
 };
 
 const sortBids = (sort: { key: string; dir: 'asc' | 'desc' }, filteredBids: any[]) => {
@@ -68,11 +72,11 @@ const BidsComponentState = () => {
   const { auctionEndEvents } = useContext(AppStateContext);
 
   const bidsReceived = useMemo(
-    () => auctionEndEvents.flatMap((e, eventIndex) => (e.args?.bidsReceived ?? []).map((b: any, i: number) => ({ ...b, auctionId: b.auctionId || e.args?.auctionId, _stableKey: `bidsReceived-${e.args?.auctionId || eventIndex}-${i}` }))),
+    () => auctionEndEvents.flatMap((e, eventIndex) => (e.args?.bidsReceived ?? []).map((b: any, i: number) => ({ ...b, auctionId: b.auctionId || e.args?.auctionId, _status: 'received', _stableKey: `bidsReceived-${e.args?.auctionId || eventIndex}-${i}` }))),
     [auctionEndEvents]
   );
   const noBids = useMemo(
-    () => auctionEndEvents.flatMap((e, eventIndex) => (e.args?.noBids ?? []).map((b: any, i: number) => ({ ...b, auctionId: b.auctionId || e.args?.auctionId, _stableKey: `noBids-${e.args?.auctionId || eventIndex}-${i}` }))),
+    () => auctionEndEvents.flatMap((e, eventIndex) => (e.args?.noBids ?? []).map((b: any, i: number) => ({ ...b, auctionId: b.auctionId || e.args?.auctionId, _status: 'nobid', _stableKey: `noBids-${e.args?.auctionId || eventIndex}-${i}` }))),
     [auctionEndEvents]
   );
 

@@ -5,7 +5,7 @@ import { findAdContainer, isContainerVisible, getParentGamPubAds } from '../Inje
 import { OVERLAY_Z_INDEX } from './zIndex';
 
 const AdOverlayPortal: React.FC<AdOverlayPortalComponentProps> = ({ container, mask, consoleState, pbjsNameSpace, onOpenPopover }) => {
-  const { elementId, winningCPM, winningBidder, currency, timeToRespond } = mask;
+  const { elementId, winningCPM, adServerPrice, winningBidder, currency, timeToRespond } = mask;
   const element = useRef<HTMLDivElement>(document.createElement('div'));
   const [shadowRoot, setShadowRoot] = useState<ShadowRoot | null>(null);
   const [attachVersion, setAttachVersion] = useState<number>(0);
@@ -171,6 +171,7 @@ const AdOverlayPortal: React.FC<AdOverlayPortalComponentProps> = ({ container, m
           key={`AdMask-${elementId}-${attachVersion}`}
           elementId={elementId}
           winningCPM={winningCPM}
+          adServerPrice={adServerPrice}
           winningBidder={winningBidder}
           currency={currency}
           timeToRespond={timeToRespond}

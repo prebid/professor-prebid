@@ -29,7 +29,7 @@ const MOCK_PREBID_PAGE = `
             (listeners[eventType] || []).forEach((fn) => fn(args));
           };
           const auctionId = 'e2e-auction';
-          const bid = { auctionId, bidder: 'appnexus', bidderCode: 'appnexus', adUnitCode: 'div-gpt-ad-leaderboard', cpm: 1.23, currency: 'USD', width: 728, height: 90, size: '728x90', mediaType: 'banner', adId: 'e2e-ad', timeToRespond: 120, status: 'rendered' };
+          const bid = { auctionId, bidder: 'appnexus', bidderCode: 'appnexus', adUnitCode: 'div-gpt-ad-leaderboard', cpm: 1.23, currency: 'USD', width: 728, height: 90, size: '728x90', mediaType: 'banner', adId: 'e2e-ad', timeToRespond: 120, status: 'rendered', adserverTargeting: { hb_bidder: 'appnexus', hb_pb: '1.20' } };
           const bidderRequests = [{ auctionId, bidderCode: 'appnexus', bids: [{ bidder: 'appnexus', adUnitCode: 'div-gpt-ad-leaderboard', bidId: 'e2e-bid' }] }];
           emit('auctionInit', { auctionId, adUnitCodes: ['div-gpt-ad-leaderboard', 'div-gpt-ad-mrec'], adUnits: window.pbjs.adUnits, bidderRequests, timeout: 1500 });
           emit('bidRequested', bidderRequests[0]);
@@ -81,10 +81,15 @@ test.describe('Professor Prebid DevTools panel', () => {
       await expect(panel.getByText('div-gpt-ad-leaderboard', { exact: true })).toBeVisible();
       await expect(panel.getByText('div-gpt-ad-mrec', { exact: true })).toBeVisible();
       await expect(panel.getByText('appnexus (1.23 USD)')).toBeVisible();
+      // The medium-granularity bucket sent to the ad server, on hover.
+      await panel.getByText('appnexus (1.23 USD)').hover();
+      await expect(panel.getByText('hb_pb 1.20', { exact: true })).toBeVisible();
 
       // Bids: the received bid, which needs the events the panel downloads from the page.
       await nav('Bids').click();
       await expect(panel.getByText('Received (1)')).toBeVisible();
+      await expect(panel.getByText('1.23', { exact: true })).toBeVisible();
+      await expect(panel.getByText('1.20', { exact: true })).toBeVisible();
 
       // Events: every event Prebid logged.
       await nav('Events').click();

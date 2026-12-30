@@ -5,6 +5,7 @@ import AdOverlayPortal from './components/AdOverlayPortal';
 import PopOverComponent from './components/PopOverComponent';
 import { AdOverlayComponentProps } from './components/AdOverlayComponent';
 import { IPrebidAuctionEndEventData, IPrebidBidWonEventData } from '../Injected/prebid';
+import { getAdServerPrice } from '../Shared/priceBucket';
 
 declare global {
   interface Window {
@@ -222,6 +223,7 @@ const InjectedApp = (): JSX.Element => {
         return {
           elementId: adUnitCode,
           winningCPM: slotsBidWonEvent?.args.cpm ? Math.round(slotsBidWonEvent?.args.cpm * 100) / 100 : undefined,
+          adServerPrice: getAdServerPrice(slotsBidWonEvent?.args),
           winningBidder: slotsBidWonEvent?.args.bidder || slotsBidWonEvent?.args.bidderCode,
           currency: slotsBidWonEvent?.args.currency,
           timeToRespond: slotsBidWonEvent?.args.timeToRespond,
@@ -304,6 +306,7 @@ const InjectedApp = (): JSX.Element => {
         <PopOverComponent
           elementId={activeModalUnit.elementId}
           winningCPM={activeModalUnit.winningCPM}
+          adServerPrice={activeModalUnit.adServerPrice}
           winningBidder={activeModalUnit.winningBidder}
           currency={activeModalUnit.currency}
           timeToRespond={activeModalUnit.timeToRespond}
