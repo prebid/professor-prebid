@@ -146,6 +146,16 @@ export const detectIframe = (): boolean => {
   }
 };
 
+/** True in an iframe that can reach the top document. Its messages go through the top frame's content script. */
+export const isSameOriginIframe = (): boolean => {
+  if (!detectIframe()) return false;
+  try {
+    return Boolean(window.top?.document);
+  } catch {
+    return false;
+  }
+};
+
 export const generateUniqueId = () => new Date().getTime() + '-' + Math.random().toString(36).substring(2, 11);
 
 export const download = (input: object, filename: string) => {

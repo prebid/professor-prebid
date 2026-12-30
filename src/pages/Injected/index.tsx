@@ -5,10 +5,13 @@ import { googleAdManager } from './googleAdManager';
 import { addEventListenersForPrebid } from './prebid';
 import { iabTcf } from './tcf';
 import { initProfessorPrebidMcpBridge } from './mcpBridge';
-import { detectIframe, generateUniqueId } from '../Shared/utils';
+import { detectIframe, generateUniqueId, isSameOriginIframe } from '../Shared/utils';
 import { MCP_BRIDGE_ENABLE } from '../Shared/constants';
 
-const frameId = detectIframe() ? `${window.location.href}-${generateUniqueId()}` : 'top-window';
+// about:blank and about:srcdoc have no host, but the panel only downloads events whose host matches the frame id's.
+// Such a frame inherits its creator's origin, so put that in front.
+const frameUrl = window.location.protocol === 'about:' ? `${window.origin}/${window.location.href}` : window.location.href;
+const frameId = detectIframe() ? `${frameUrl}-${generateUniqueId()}` : 'top-window';
 googleAdManager.init();
 addEventListenersForPrebid(frameId);
 iabTcf.init();
@@ -36,4 +39,6 @@ const injectApp = () => {
     }
   }
 };
-injectApp();
+// The overlay's events are only dispatched on the top document, so in a same-origin iframe it would do nothing
+// but add an element to the page's markup (e.g. to the content of a rich text editor).
+if (!isSameOriginIframe()) injectApp();
