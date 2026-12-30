@@ -1,6 +1,6 @@
 {
   "name": "professor-prebid",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Prebid's next-gen debugging tool",
   "license": "ISC",
   "repository": {

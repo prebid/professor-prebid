@@ -1,6 +1,6 @@
 import { CONSOLE_TOGGLE, DOWNLOAD_FAILED, PBJS_NAMESPACE_CHANGE, EVENTS, SAVE_MASKS, POPUP_LOADED } from '../Shared/constants';
 import { IPrebidDetails } from '../Injected/prebid';
-import { detectIframe, EventBus } from '../Shared/utils';
+import { EventBus, isSameOriginIframe } from '../Shared/utils';
 
 const NamespaceStore = (() => {
   let ns: string | null = null;
@@ -90,15 +90,6 @@ const setUpListeners = () => {
   listenToChromeRuntimeMessages();
 };
 injectScript();
-
-const isSameOriginIframe = (): boolean => {
-  if (!detectIframe()) return false;
-  try {
-    return Boolean(window.top?.document);
-  } catch {
-    return false;
-  }
-};
 
 if (!isSameOriginIframe()) {
   setUpListeners();
