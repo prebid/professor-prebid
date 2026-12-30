@@ -34,6 +34,13 @@ describe('AdOverlayComponent', () => {
     expect(screen.getByText('250ms')).toBeDefined();
   });
 
+  it('shows the winning bid hb_pb next to its CPM', () => {
+    render(<AdOverlayComponent elementId="div-gpt-ad-1234567-0" winningBidder="rubicon" winningCPM={1.37} adServerPrice="1.30" currency="USD" timeToRespond={250} closePortal={vi.fn()} />);
+    expect(screen.getByText('1.37 USD')).toBeDefined();
+    expect(screen.getByText('hb_pb:')).toBeDefined();
+    expect(screen.getByText('1.30')).toBeDefined();
+  });
+
   it('toggles expand/collapse when minimize/maximize icon is clicked', () => {
     const { container } = render(<AdOverlayComponent elementId="div-gpt-ad-1234567-0" winningBidder="rubicon" winningCPM={1.5} currency="USD" timeToRespond={250} closePortal={vi.fn()} />);
     expect(screen.getByText('rubicon')).toBeDefined();

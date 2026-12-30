@@ -36,6 +36,79 @@ describe('BidsComponentState', () => {
     expect(BID_FIELD_MAP.timetorespond(bid)).toBe(120);
     expect(BID_FIELD_MAP.originalcpm(bid)).toBe(2.5);
     expect(BID_FIELD_MAP.size(bid)).toBe('300x250');
+    expect(BID_FIELD_MAP.hbpb(bid)).toBeUndefined();
+    expect(BID_FIELD_MAP.hbpb({ ...bid, adserverTargeting: { hb_pb: '2.50' } })).toBe('2.50');
+  });
+
+  it('splits received bids and no-bids by where they came from, not by cpm', () => {
+    const mockContext: any = {
+      auctionEndEvents: [
+        {
+          args: {
+            auctionId: 'a1',
+            // A zero-CPM bid (allowZeroCpmBids) is still a received bid.
+            bidsReceived: [
+              { bidder: 'rubicon', cpm: 1.5 },
+              { bidder: 'ix', cpm: 0 },
+            ],
+            noBids: [{ bidder: 'msft' }, { bidder: 'adf' }],
+          },
+        },
+      ],
+    };
+    const wrapper = ({ children }: { children: React.ReactNode }) => <AppStateContext.Provider value={mockContext}>{children}</AppStateContext.Provider>;
+    const { result } = renderHook(() => BidsComponentState(), { wrapper });
+
+    expect(result.current.counts).toEqual({ all: 4, received: 2, nobid: 2 });
+
+    act(() => {
+      result.current.setQuery('status:received');
+    });
+    expect(result.current.sortedBids.map((b: any) => b.bidder).sort()).toEqual(['ix', 'rubicon']);
+
+    act(() => {
+      result.current.setQuery('status:nobid');
+    });
+    expect(result.current.sortedBids.map((b: any) => b.bidder).sort()).toEqual(['adf', 'msft']);
+    expect(result.current.suggestions).toEqual(expect.arrayContaining(['status:received', 'status:nobid']));
+  });
+
+  it('sorts and filters by the hb_pb price bucket, not the raw cpm', () => {
+    const mockContext: any = {
+      auctionEndEvents: [
+        {
+          args: {
+            bidsReceived: [
+              // Above the granularity cap: the highest CPM, but GAM sees it at 20.00.
+              { bidder: 'rubicon', cpm: 42.5, adserverTargeting: { hb_pb: '20.00' } },
+              { bidder: 'appnexus', cpm: 1.37, adserverTargeting: { hb_pb: '1.30' } },
+              { bidder: 'ix', cpm: 25, adserverTargeting: { hb_pb: '20.00' } },
+              { bidder: 'criteo', cpm: 3.99, adserverTargeting: { hb_pb: '3.90' } },
+            ],
+            noBids: [{ bidder: 'pubmatic' }],
+          },
+        },
+      ],
+    };
+    const wrapper = ({ children }: { children: React.ReactNode }) => <AppStateContext.Provider value={mockContext}>{children}</AppStateContext.Provider>;
+    const { result } = renderHook(() => BidsComponentState(), { wrapper });
+
+    act(() => {
+      result.current.toggleSort('hbpb');
+    });
+    expect(result.current.sort).toEqual({ key: 'hbpb', dir: 'asc' });
+    // Bids without a bucket go to the bottom.
+    expect(result.current.sortedBids.map((b: any) => b.bidder)).toEqual(['appnexus', 'criteo', 'rubicon', 'ix', 'pubmatic']);
+
+    act(() => {
+      result.current.setQuery('hb_pb>=20');
+    });
+    expect(result.current.sortedBids.map((b: any) => b.bidder).sort()).toEqual(['ix', 'rubicon']);
+
+    act(() => {
+      result.current.setQuery('hbpb<2');
+    });
+    expect(result.current.sortedBids.map((b: any) => b.bidder)).toEqual(['appnexus']);
   });
 
   it('manages hook state, sorting, missing values, and toggles', () => {

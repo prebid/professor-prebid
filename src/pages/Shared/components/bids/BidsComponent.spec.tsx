@@ -27,6 +27,7 @@ describe('BidsComponent & BidsComponentState', () => {
       ttl: 300,
       timeToRespond: 120,
       originalCpm: 2.5,
+      adserverTargeting: { hb_pb: '2.40' },
     },
     {
       requestId: 'req-2',
@@ -80,16 +81,26 @@ describe('BidsComponent & BidsComponentState', () => {
 
     expect(screen.getByText('rubicon')).toBeTruthy();
     expect(screen.getByText('2.5')).toBeTruthy();
+    // The rubicon bid's price bucket; criteo's bid has no targeting.
+    expect(screen.getByText('2.40')).toBeTruthy();
+    expect(screen.getAllByText('-').length).toBeGreaterThan(0);
     expect(screen.getByText('All (3)')).toBeTruthy();
     expect(screen.getByText('Received (2)')).toBeTruthy();
 
     const receivedFilterBtn = screen.getByText('Received (2)');
     fireEvent.click(receivedFilterBtn);
-    expect(screen.getByPlaceholderText('Filter bids...')).toHaveValue('cpm>0');
+    expect(screen.getByPlaceholderText('Filter bids...')).toHaveValue('status:received');
+    expect(screen.getByText('rubicon')).toBeTruthy();
+    expect(screen.getByText('criteo')).toBeTruthy();
+    expect(screen.queryByText('appnexus')).toBeNull();
 
+    // The no-bids have no cpm at all: the preset must still list them.
     const noBidsFilterBtn = screen.getByText('No Bids (1)');
     fireEvent.click(noBidsFilterBtn);
-    expect(screen.getByPlaceholderText('Filter bids...')).toHaveValue('cpm=0');
+    expect(screen.getByPlaceholderText('Filter bids...')).toHaveValue('status:nobid');
+    expect(screen.getByText('appnexus')).toBeTruthy();
+    expect(screen.queryByText('rubicon')).toBeNull();
+    expect(screen.queryByText('No matching bids')).toBeNull();
 
     const allFilterBtn = screen.getByText('All (3)');
     fireEvent.click(allFilterBtn);
@@ -101,6 +112,10 @@ describe('BidsComponent & BidsComponentState', () => {
 
     const cpmHeader = screen.getByText(/CPM/);
     fireEvent.click(cpmHeader);
+
+    const pbHeader = screen.getByText(/hb_pb/);
+    fireEvent.click(pbHeader);
+    expect(screen.getByText(/hb_pb/).textContent).toContain('▲');
 
     const currencyHeader = screen.getByText(/Currency/);
     fireEvent.click(currencyHeader);

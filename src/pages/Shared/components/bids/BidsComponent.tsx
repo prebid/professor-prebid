@@ -10,6 +10,7 @@ import JSONViewerComponent from '../JSONViewerComponent';
 import BidsComponentState, { getBidKey } from './BidsComponentState';
 import { DownloadButton } from '../DownloadButton';
 import { TabEmptyState, TabToolbar } from '../TabToolbar';
+import { getAdServerPrice } from '../../priceBucket';
 
 export const BidsComponent = (): JSX.Element => {
   const { globalOpen, toggleGlobalOpen, query, setQuery, sort, toggleSort, counts, suggestions, sortedBids, BID_FIELD_MAP } = BidsComponentState();
@@ -19,11 +20,11 @@ export const BidsComponent = (): JSX.Element => {
       <TabToolbar
         stats={[
           { label: `All (${counts.all})`, onClick: () => setQuery(''), selected: query === '' },
-          { label: `Received (${counts.received})`, onClick: () => setQuery('cpm>0'), selected: query === 'cpm>0' },
-          { label: `No Bids (${counts.nobid})`, onClick: () => setQuery('cpm=0'), selected: query === 'cpm=0' },
+          { label: `Received (${counts.received})`, onClick: () => setQuery('status:received'), selected: query === 'status:received' },
+          { label: `No Bids (${counts.nobid})`, onClick: () => setQuery('status:nobid'), selected: query === 'status:nobid' },
         ]}
         search={{ query, onQueryChange: setQuery, options: suggestions, fieldKeys: Object.keys(BID_FIELD_MAP), placeholder: 'Filter bids...' }}
-        actions={<DownloadButton data={() => sortedBids.map(({ _stableKey, ...b }: any) => b)} fileName="filtered-bids" tooltip="Download filtered bids as JSON" />}
+        actions={<DownloadButton data={() => sortedBids.map(({ _stableKey, _status, ...b }: any) => b)} fileName="filtered-bids" tooltip="Download filtered bids as JSON" />}
       />
       {sortedBids.length === 0 ? (
         <TabEmptyState>No matching bids</TabEmptyState>
@@ -69,7 +70,7 @@ const formatCpm = (cpm?: any): string => {
 const displaySize = (bid: Bid): string => (bid as any).size ?? (bid.width && bid.height ? `${bid.width} x ${bid.height}` : 'no size');
 
 const ExpandedRowComponent = React.memo(({ bid }: { bid: Bid }) => {
-  const { _stableKey, ...cleanBid } = bid as any;
+  const { _stableKey, _status, ...cleanBid } = bid as any;
   return (
     <>
       <Grid size={{ xs: 0.62 }} />
@@ -96,8 +97,9 @@ export const BidRowComponent = React.memo(({ bid, globalOpen }: { bid: Bid; glob
       </GridCell>
       <GridCell cols={2.38}>{bid.bidder}</GridCell>
       <GridCell cols={1}>{formatCpm(bid.cpm)}</GridCell>
-      <GridCell cols={2}>{bid.currency || 'no currency'}</GridCell>
-      <GridCell cols={3}>{truncate(bid.adUnitCode, 30)}</GridCell>
+      <GridCell cols={1}>{getAdServerPrice(bid) ?? '-'}</GridCell>
+      <GridCell cols={1.5}>{bid.currency || 'no currency'}</GridCell>
+      <GridCell cols={2.5}>{truncate(bid.adUnitCode, 30)}</GridCell>
       <GridCell cols={1}>{displaySize(bid)}</GridCell>
       <GridCell cols={2}>{bid.mediaType || 'no mediaType'}</GridCell>
       {open && <ExpandedRowComponent bid={bid} />}
@@ -111,11 +113,12 @@ export const IconCellStyles: SxProps = {
   '& div ': { display: 'flex', justifyContent: 'center', alignContent: 'center' },
 };
 
-const HEADERS: ReadonlyArray<{ label: string; cols: number; key: string }> = Object.freeze([
+const HEADERS: ReadonlyArray<{ label: string; cols: number; key: string; tooltip?: string }> = Object.freeze([
   { label: 'Bidder Code', cols: 2.38, key: 'bidder' },
   { label: 'CPM', cols: 1, key: 'cpm' },
-  { label: 'Currency', cols: 2, key: 'currency' },
-  { label: 'AdUnit Code', cols: 3, key: 'adUnitCode' },
+  { label: 'hb_pb', cols: 1, key: 'hbpb', tooltip: 'Price granularity bucket' },
+  { label: 'Currency', cols: 1.5, key: 'currency' },
+  { label: 'AdUnit Code', cols: 2.5, key: 'adUnitCode' },
   { label: 'Size', cols: 1, key: 'size' },
   { label: 'Media Type', cols: 2, key: 'mediaType' },
 ]);
@@ -131,7 +134,7 @@ export const HeaderRow = React.memo(({ globalOpen, toggleGlobalOpen, sort, onSor
     </GridCell>
     {HEADERS.map((h) => (
       <GridCell key={h.label} variant="h2" cols={h.cols} sx={{ cursor: 'pointer', userSelect: 'none' }} onClick={() => onSort(h.key)} role="columnheader" aria-sort={sort.key === h.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-        <Tooltip title={`Sort by ${h.label}`}>
+        <Tooltip title={h.tooltip ? `${h.tooltip}. Click to sort.` : `Sort by ${h.label}`}>
           <span>
             {h.label}
             {sort.key === h.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}

@@ -8,6 +8,7 @@ import Stack from '@mui/material/Stack';
 import React, { useContext, useState, useEffect } from 'react';
 import Chip from '@mui/material/Chip';
 import { IGoogleAdManagerSlot } from '../../../Injected/googleAdManager';
+import { getAdServerPrice } from '../../priceBucket';
 import JSONViewerComponent from '../JSONViewerComponent';
 import AppStateContext from '../../contexts/appStateContext';
 import { AdUnit } from 'prebid.js';
@@ -221,8 +222,10 @@ export const BiddersTile = ({ adUnit, colCount }: { adUnit: AdUnit; colCount: nu
     const isWinner = allWinningBids.some((evt) => evt.args.adUnitCode === adUnitCode && evt.args.bidder === bidder && matchesSizes(evt, adUnit));
     const isRendered = adsRendered.some((evt) => evt.args.bid.adUnitCode === adUnitCode && evt.args.bid.bidder === bidder);
     const label = bidReceived?.args.cpm ? `${bidder} (${Number(bidReceived?.args.cpm).toFixed(2)} ${bidReceived?.args.currency})` : bidder;
+    const adServerPrice = getAdServerPrice(bidReceived?.args);
+    const tooltip = adServerPrice ? `hb_pb ${adServerPrice}` : undefined;
 
-    return { bidReceived, bidRequested, isWinner, isRendered, label };
+    return { bidReceived, bidRequested, isWinner, isRendered, label, tooltip };
   };
 
   return (
@@ -232,8 +235,8 @@ export const BiddersTile = ({ adUnit, colCount }: { adUnit: AdUnit; colCount: nu
         collapsedView={
           <TileSection label="Bids">
             {adUnit?.bids?.map(({ bidder }, index, arr) => {
-              const { bidReceived, bidRequested, isWinner, isRendered, label } = getBidStatus(bidder);
-              return <BidChipComponent key={bidder} input={arr[index]} label={label} isWinner={isWinner} bidRequested={bidRequested} bidReceived={bidReceived} isRendered={isRendered} />;
+              const { bidReceived, bidRequested, isWinner, isRendered, label, tooltip } = getBidStatus(bidder);
+              return <BidChipComponent key={bidder} input={arr[index]} label={label} tooltip={tooltip} isWinner={isWinner} bidRequested={bidRequested} bidReceived={bidReceived} isRendered={isRendered} />;
             })}
           </TileSection>
         }
